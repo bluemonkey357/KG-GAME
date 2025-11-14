@@ -1,0 +1,1148 @@
+<h1>Welcome to my first website!</h1h1>
+    <h2>Lets go gambling!</h1h1>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>KG Games</title>
+            <!-- Load Tailwind CSS -->
+            <script src="https://cdn.tailwindcss.com"></script>
+            <style>
+                /* Custom font and basic styling */
+                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+                body {
+                    font-family: 'Inter', sans-serif;
+                    background-color: #0d1117; /* Dark background */
+                }
+                /* Custom styles for canvas element */
+                #slot-canvas, #plinko-canvas, #roulette-canvas, #blackjack-table {
+                    border: 4px solid #4a90e2;
+                    border-radius: 12px;
+                    background-color: #161b22;
+                }
+                /* Style for buttons with push effect */
+                .game-button {
+                    transition: all 0.1s ease-in-out;
+                    box-shadow: 0 4px #0056b3;
+                }
+                .game-button:active {
+                    box-shadow: 0 0 #0056b3;
+                    transform: translateY(4px);
+                }
+                .bet-area {
+                    transition: all 0.1s;
+                    cursor: pointer;
+                    text-shadow: 1px 1px 2px #000;
+                }
+        
+                /* Card styling for Blackjack */
+                .card {
+                    background-color: white;
+                    color: black;
+                    border-radius: 6px;
+                    width: 50px;
+                    height: 70px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.5rem;
+                    font-weight: 700;
+                    margin: 2px;
+                    box-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                    line-height: 1;
+                }
+                .card-back {
+                    background-color: #ef4444; /* Red back */
+                    color: white;
+                    font-size: 0.8rem;
+                    font-weight: 900;
+                    letter-spacing: 1px;
+                }
+            </style>
+        </head>
+        <body class="min-h-screen flex items-center justify-center p-4">
+        
+            <div id="app-container" class="w-full max-w-4xl bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl border border-gray-700">
+        
+                <!-- Wallet Display and User ID - HIDDEN by default on the plank page -->
+                <div id="wallet-display" class="text-center mb-4 p-3 rounded-lg bg-gray-700 text-xl font-mono text-green-400 shadow-inner hidden">
+                    Balance: $500.00
+                </div>
+                <p id="user-id-display" class="text-xs text-center text-gray-400 mb-6 truncate"></p>
+        
+                <!-- Message Box (Custom Alert) -->
+                <div id="message-box" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50">
+                    <div class="bg-gray-800 p-6 rounded-lg shadow-2xl w-full max-w-sm border border-yellow-500">
+                        <h3 id="message-title" class="text-2xl font-bold text-yellow-400 mb-3"></h3>
+                        <p id="message-content" class="text-gray-200 mb-4"></p>
+                        <button onclick="hideMessage()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded transition duration-150">
+                            Close
+                        </button>
+                    </div>
+                </div>
+        
+                <!-- --- PLANK PAGE: KG GAMES --- -->
+                <div id="plank-page" class="screen-container space-y-8 text-center">
+                    <h1 class="text-5xl sm:text-6xl font-black text-red-500 uppercase tracking-widest">
+                        KG Games
+                    </h1>
+        
+                    <!-- Updated Dragon Image -->
+                    <img src="https://static.vecteezy.com/system/resources/previews/029/291/869/large_2x/green-dragon-watercolor-illustration-fantasy-character-isolated-on-white-background-template-for-cards-posters-stickers-sublimation-modern-art-in-watercolor-style-photo.jpg" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/10b981/ffffff?text=Green+Dragon+Placeholder';"
+                         alt="Green watercolor dragon illustration"
+                         class="mx-auto rounded-xl shadow-lg border-4 border-yellow-500 max-w-full h-auto object-cover max-h-96">
+                    
+                    <p class="text-3xl text-white font-extrabold tracking-wide">
+                        Hi
+                    </p>
+        
+                    <button onclick="switchScreen('casino-container')" 
+                            class="game-button bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-10 rounded-full shadow-xl shadow-red-900 text-xl">
+                        Enter the Casino
+                    </button>
+                </div>
+        
+        
+                <!-- --- CASINO CONTAINER (Hidden initially) --- -->
+                <div id="casino-container" class="screen-container hidden space-y-4">
+                    <button onclick="switchScreen('plank-page')" class="game-button bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg mb-4 text-sm">
+                        ← Back to KG Games
+                    </button>
+        
+                    <h1 class="text-3xl sm:text-4xl font-bold text-center mb-6 text-yellow-400 tracking-wider">
+                        Casino Games
+                    </h1>
+        
+                    <!-- Casino Navigation Tabs -->
+                    <div class="flex justify-center mb-6 overflow-hidden rounded-lg shadow-lg">
+                        <button id="tab-slot" class="tab-button flex-1 px-4 py-3 font-semibold transition duration-200" data-game="slot" onclick="switchCasinoGame('slot')">Slot</button>
+                        <button id="tab-plinko" class="tab-button flex-1 px-4 py-3 font-semibold transition duration-200" data-game="plinko" onclick="switchCasinoGame('plinko')">Plinko</button>
+                        <button id="tab-roulette" class="tab-button flex-1 px-4 py-3 font-semibold transition duration-200" data-game="roulette" onclick="switchCasinoGame('roulette')">Roulette</button>
+                        <button id="tab-blackjack" class="tab-button flex-1 px-4 py-3 font-semibold transition duration-200" data-game="blackjack" onclick="switchCasinoGame('blackjack')">21</button>
+                    </div>
+        
+                    <!-- --- SLOT MACHINE SECTION --- -->
+                    <div id="slot-game" class="casino-game-section space-y-4">
+                        <h2 class="text-2xl text-center font-semibold text-blue-400">High-Roller Slot</h2>
+                        <canvas id="slot-canvas" width="400" height="200" class="mx-auto"></canvas>
+        
+                        <div class="flex justify-center items-center space-x-4">
+                            <label for="slot-bet" class="text-white text-lg">Bet ($):</label>
+                            <input type="number" id="slot-bet" value="10" min="5" max="100" step="5"
+                                   class="w-24 p-2 rounded bg-gray-700 text-white border border-gray-600 focus:ring-blue-500 focus:border-blue-500">
+                            <button id="spin-button" class="game-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg text-lg">
+                                SPIN
+                            </button>
+                        </div>
+        
+                        <div id="slot-message" class="text-center h-8 text-xl font-bold text-yellow-300"></div>
+                        <p class="text-center text-gray-400 text-sm">Match 3 for huge prizes! 3x 7 pays 100x bet!</p>
+                    </div>
+        
+                    <!-- --- PLINKO SECTION --- -->
+                    <div id="plinko-game" class="casino-game-section space-y-4 hidden">
+                        <h2 class="text-2xl text-center font-semibold text-green-400">Plinko Drop (High Risk)</h2>
+                        <canvas id="plinko-canvas" width="400" height="450" class="mx-auto"></canvas>
+        
+                        <div class="flex justify-center items-center space-x-4">
+                            <label for="plinko-bet" class="text-white text-lg">Bet ($):</label>
+                            <input type="number" id="plinko-bet" value="5" min="1" max="50" step="1"
+                                   class="w-24 p-2 rounded bg-gray-700 text-white border border-gray-600 focus:ring-green-500 focus:border-green-500">
+                            <button id="drop-button" class="game-button bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg text-lg">
+                                DROP BALL
+                            </button>
+                        </div>
+        
+                        <div id="plinko-message" class="text-center h-8 text-xl font-bold text-yellow-300"></div>
+                        <p class="text-center text-gray-400 text-sm">Center bin is the **100x Jackpot**! Edges are low risk/reward.</p>
+                    </div>
+        
+                    <!-- --- ROULETTE SECTION --- -->
+                    <div id="roulette-game" class="casino-game-section space-y-4 hidden">
+                        <h2 class="text-2xl text-center font-semibold text-red-400">Classic Roulette</h2>
+                        <canvas id="roulette-canvas" width="400" height="400" class="mx-auto"></canvas>
+        
+                        <div class="text-white text-center flex justify-center space-x-8 items-center">
+                            <p class="text-lg">Total Bet: <span id="roulette-total-bet" class="text-yellow-300 font-bold">$0.00</span></p>
+                            <p class="text-lg">Chip: <span id="roulette-chip-value" class="text-green-400 font-bold">$10</span></p>
+                            <button id="roulette-clear-button" class="text-sm text-red-400 hover:text-red-300">Clear Bets</button>
+                        </div>
+        
+                        <div class="flex flex-col sm:flex-row gap-4 items-center justify-center">
+                            <div class="flex space-x-2 p-2 rounded-full bg-gray-700 shadow-xl">
+                                <button data-chip="5" class="chip-button bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-full font-bold shadow-md">$5</button>
+                                <button data-chip="10" class="chip-button bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded-full font-bold border-2 border-white shadow-xl">$10</button>
+                                <button data-chip="25" class="chip-button bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-full font-bold shadow-md">$25</button>
+                            </div>
+                            <button id="roulette-spin-button" class="game-button bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-lg text-lg">
+                                SPIN
+                            </button>
+                        </div>
+        
+                        <div id="betting-table" class="grid grid-cols-3 gap-2 p-3 bg-gray-900 rounded-xl text-md text-white font-bold">
+                            <button data-bet="1-18" class="bet-area bg-gray-700 hover:bg-gray-600 p-3 rounded-lg flex flex-col justify-center transition duration-150">1-18 (1:1)</button>
+                            <button data-bet="Even" class="bet-area bg-gray-700 hover:bg-gray-600 p-3 rounded-lg flex flex-col justify-center transition duration-150">Even (1:1)</button>
+                            <button data-bet="Red" class="bet-area bg-red-900 hover:bg-red-800 p-3 rounded-lg flex flex-col justify-center transition duration-150">Red (1:1)</button>
+                            <button data-bet="Black" class="bet-area bg-gray-900 hover:bg-gray-800 p-3 rounded-lg flex flex-col justify-center transition duration-150">Black (1:1)</button>
+                            <button data-bet="Odd" class="bet-area bg-gray-700 hover:bg-gray-600 p-3 rounded-lg flex flex-col justify-center transition duration-150">Odd (1:1)</button>
+                            <button data-bet="19-36" class="bet-area bg-gray-700 hover:bg-gray-600 p-3 rounded-lg flex flex-col justify-center transition duration-150">19-36 (1:1)</button>
+                        </div>
+        
+        
+                        <div id="roulette-message" class="text-center h-8 text-xl font-bold text-yellow-300"></div>
+                    </div>
+        
+                    <!-- --- BLACKJACK SECTION --- -->
+                    <div id="blackjack-game" class="casino-game-section space-y-4 hidden">
+                        <h2 class="text-2xl text-center font-semibold text-yellow-400">Blackjack (21)</h2>
+        
+                        <!-- Game Table Area -->
+                        <div id="blackjack-table" class="p-4 mx-auto w-full h-80 flex flex-col justify-between items-center">
+                            
+                            <!-- Dealer Area -->
+                            <div class="w-full text-center p-2 rounded-lg bg-gray-700">
+                                <p class="text-lg font-bold text-white mb-1">Dealer (<span id="dealer-score">0</span>)</p>
+                                <div id="dealer-hand" class="flex justify-center h-16">
+                                    <!-- Cards go here -->
+                                </div>
+                            </div>
+        
+                            <!-- Game Status Message -->
+                            <p id="blackjack-status" class="text-xl font-extrabold text-yellow-400 h-8">Place your bet!</p>
+                            
+                            <!-- Player Area -->
+                            <div class="w-full text-center p-2 rounded-lg bg-gray-700">
+                                <p class="text-lg font-bold text-white mb-1">Player (<span id="player-score">0</span>)</p>
+                                <div id="player-hand" class="flex justify-center h-16">
+                                    <!-- Cards go here -->
+                                </div>
+                            </div>
+                        </div>
+        
+                        <!-- Controls -->
+                        <div class="flex flex-col sm:flex-row justify-center items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <label for="blackjack-bet-input" class="text-white text-lg">Bet ($):</label>
+                                <input type="number" id="blackjack-bet-input" value="10" min="5" max="100" step="5"
+                                       class="w-24 p-2 rounded bg-gray-700 text-white border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500">
+                                <button id="deal-button" class="game-button bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 px-6 rounded-full shadow-lg">
+                                    DEAL
+                                </button>
+                            </div>
+        
+                            <div id="action-buttons" class="flex space-x-3 hidden">
+                                <button id="hit-button" class="game-button bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full shadow-lg">HIT</button>
+                                <button id="stand-button" class="game-button bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-full shadow-lg">STAND</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+            </div>
+        
+            <script type="module">
+                // --- Firebase Setup and Imports ---
+                import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+                import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+                import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+                // Global Firebase Variables (MUST BE USED)
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        
+                let db, auth, userId;
+                let isAuthReady = false;
+                let walletRef;
+        
+                // --- Core Application State & Setup ---
+                let wallet = 500.00; // Initial local state
+                let currentGame = 'slot';
+                const walletDisplay = document.getElementById('wallet-display');
+                const userIdDisplay = document.getElementById('user-id-display');
+        
+                const slotCanvas = document.getElementById('slot-canvas');
+                const plinkoCanvas = document.getElementById('plinko-canvas');
+                const rouletteCanvas = document.getElementById('roulette-canvas');
+                const slotCtx = slotCanvas.getContext('2d');
+                const plinkoCtx = plinkoCanvas.getContext('2d');
+                const rouletteCtx = rouletteCanvas.getContext('2d');
+        
+        
+                async function setupFirebase() {
+                    try {
+                        const app = initializeApp(firebaseConfig);
+                        auth = getAuth(app);
+                        db = getFirestore(app);
+                        setLogLevel('Debug');
+        
+                        // 1. Handle Authentication
+                        await new Promise(resolve => {
+                            const unsubscribe = onAuthStateChanged(auth, async (user) => {
+                                if (!user) {
+                                    if (typeof __initial_auth_token !== 'undefined') {
+                                        await signInWithCustomToken(auth, __initial_auth_token);
+                                    } else {
+                                        await signInAnonymously(auth);
+                                    }
+                                }
+                                userId = auth.currentUser?.uid || crypto.randomUUID();
+                                userIdDisplay.textContent = `User ID (for persistence): ${userId}`;
+                                isAuthReady = true;
+                                unsubscribe();
+                                resolve();
+                            });
+                        });
+        
+                        // 2. Initialize Wallet Document Listener
+                        if (userId) {
+                            loadWallet();
+                        }
+                        
+                        // 3. Initialize games after auth is ready
+                        initialSlotDraw();
+                        setupPlinko();
+                        plinkoGame.drawInitialState = drawInitialState; // Make it globally accessible
+                        drawRouletteWheel();
+                        // We keep the default screen ('plank-page'), so we don't call switchCasinoGame here.
+        
+                    } catch (e) {
+                        console.error("Firebase setup failed:", e);
+                        showMessage("Setup Error", "Failed to connect to the database. Wallet persistence disabled.");
+                        isAuthReady = false;
+                        updateWallet(0); // Fallback to initial local wallet
+                    }
+                }
+        
+                // Make switchScreen globally available for the inline onclick handler
+                window.switchScreen = function(screen) {
+                    document.querySelectorAll('.screen-container').forEach(container => {
+                        container.classList.add('hidden');
+                    });
+                    document.getElementById(screen).classList.remove('hidden');
+        
+                    // Toggle wallet display visibility
+                    if (screen === 'casino-container') {
+                        walletDisplay.classList.remove('hidden');
+                        switchCasinoGame(currentGame); // Ensure a game tab is highlighted
+                    } else {
+                        walletDisplay.classList.add('hidden');
+                    }
+                }
+        
+                function saveWallet() {
+                    if (walletRef) {
+                        setDoc(walletRef, { balance: wallet, lastUpdated: serverTimestamp() }, { merge: true })
+                            .catch(e => console.error("Error saving wallet:", e));
+                    }
+                }
+        
+                function loadWallet() {
+                    // Document path: /artifacts/{appId}/users/{userId}/privateData/wallet
+                    const userDocRef = doc(db, 'artifacts', appId, 'users', userId);
+                    walletRef = doc(userDocRef, 'privateData', 'wallet');
+        
+                    onSnapshot(walletRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            const loadedBalance = parseFloat(data.balance.toFixed(2));
+                            if (loadedBalance !== wallet) {
+                                 wallet = loadedBalance;
+                                 walletDisplay.textContent = `Balance: $${wallet.toFixed(2)}`;
+                            }
+                        } else {
+                            // Document doesn't exist, create it with initial wallet
+                            setDoc(walletRef, { balance: wallet, created: serverTimestamp() })
+                                .catch(e => console.error("Error creating initial wallet:", e));
+                        }
+                    }, (error) => {
+                        console.error("Error listening to wallet snapshot:", error);
+                        showMessage("Data Error", "Could not synchronize wallet balance with the server.");
+                    });
+                }
+        
+                function updateWallet(amount) {
+                    wallet += amount;
+                    wallet = parseFloat(wallet.toFixed(2));
+                    walletDisplay.textContent = `Balance: $${wallet.toFixed(2)}`;
+                    if (isAuthReady) {
+                        saveWallet();
+                    }
+                }
+        
+                function showMessage(title, content) {
+                    document.getElementById('message-title').textContent = title;
+                    document.getElementById('message-content').textContent = content;
+                    document.getElementById('message-box').classList.remove('hidden');
+                    document.getElementById('message-box').classList.add('flex');
+                }
+        
+                window.hideMessage = function() {
+                    document.getElementById('message-box').classList.add('hidden');
+                    document.getElementById('message-box').classList.remove('flex');
+                }
+        
+                // --- Casino Navigation and View Switching ---
+        
+                window.switchCasinoGame = function(game) {
+                    currentGame = game;
+                    document.querySelectorAll('.casino-game-section').forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    document.getElementById(`${game}-game`).classList.remove('hidden');
+        
+                    document.querySelectorAll('.tab-button').forEach(button => {
+                        button.classList.remove('bg-blue-600', 'bg-green-600', 'bg-red-600', 'bg-yellow-600', 'text-white', 'hover:bg-blue-700', 'hover:bg-green-700', 'hover:bg-red-700', 'hover:bg-yellow-700', 'text-black');
+                        button.classList.add('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                    });
+        
+                    const activeTab = document.getElementById(`tab-${game}`);
+                    activeTab.classList.remove('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+        
+                    if (game === 'slot') {
+                        activeTab.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+                    } else if (game === 'plinko') {
+                        activeTab.classList.add('bg-green-600', 'text-white', 'hover:bg-green-700');
+                        if (!plinkoGame.running) plinkoGame.drawInitialState();
+                    } else if (game === 'roulette') {
+                        activeTab.classList.add('bg-red-600', 'text-white', 'hover:bg-red-700');
+                        if (!rouletteGame.isSpinning) drawRouletteWheel();
+                    } else if (game === 'blackjack') {
+                        activeTab.classList.add('bg-yellow-600', 'text-black', 'hover:bg-yellow-700');
+                        blackjackGame.reset();
+                    }
+                }
+        
+                // --- SLOT MACHINE LOGIC ---
+                const slotGame = {
+                    reels: [0, 0, 0], symbols: ['🍒', '🍋', '🔔', '⭐', '7️⃣'],
+                    symbolColors: ['#f87171', '#facc15', '#34d399', '#f97316', '#ef4444'],
+                    isSpinning: false, spinStartTime: 0, spinDuration: 2500, reelHeight: 200, reelWidth: 120, symbolHeight: 100,
+                };
+        
+                function drawSymbol(ctx, symbol, x, y, size) {
+                    ctx.fillStyle = slotGame.symbolColors[slotGame.symbols.indexOf(symbol)];
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 8;
+                    ctx.fillRect(x, y, slotGame.reelWidth, size);
+                    ctx.shadowBlur = 0;
+                    ctx.font = `${size * 0.7}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(symbol, x + slotGame.reelWidth / 2, y + size / 2);
+                }
+        
+                function drawReels(timestamp) {
+                    if (!slotGame.isSpinning) return;
+                    const elapsed = timestamp - slotGame.spinStartTime;
+                    const progress = Math.min(elapsed / slotGame.spinDuration, 1);
+                    const easing = (t) => 1 - Math.pow(1 - t, 3);
+                    slotCtx.clearRect(0, 0, slotCanvas.width, slotCanvas.height);
+                    for (let i = 0; i < 3; i++) {
+                        const x = 10 + i * (slotGame.reelWidth + 10);
+                        let offset;
+                        if (progress < 1) {
+                            const spinSpeed = 0.5 + (1 - easing(progress)) * 5;
+                            offset = (spinSpeed * elapsed * (i * 0.5 + 1)) % slotGame.symbolHeight;
+                            offset = offset < 0 ? offset + slotGame.symbolHeight : offset;
+                            const virtualIndex = (slotGame.reels[i] + Math.floor(elapsed * (i * 0.5 + 1) / 100)) % slotGame.symbols.length;
+                            const currentSymbolIndex = virtualIndex % slotGame.symbols.length;
+                            const nextSymbolIndex = (virtualIndex + 1) % slotGame.symbols.length;
+                            drawSymbol(slotCtx, slotGame.symbols[currentSymbolIndex], x, -offset, slotGame.symbolHeight);
+                            drawSymbol(slotCtx, slotGame.symbols[nextSymbolIndex], x, slotGame.symbolHeight - offset, slotGame.symbolHeight);
+                            drawSymbol(slotCtx, slotGame.symbols[(nextSymbolIndex + 1) % slotGame.symbols.length], x, 2 * slotGame.symbolHeight - offset, slotGame.symbolHeight);
+                        } else {
+                            slotGame.isSpinning = false;
+                            const finalResult = slotGame.reels;
+                            for (let j = -1; j <= 1; j++) {
+                                const symbolIndex = (finalResult[i] + j + slotGame.symbols.length) % slotGame.symbols.length;
+                                drawSymbol(slotCtx, slotGame.symbols[symbolIndex], x, slotGame.symbolHeight + j * slotGame.symbolHeight, slotGame.symbolHeight);
+                            }
+                            if (i === 2) checkResult(finalResult);
+                        }
+                    }
+                    slotCtx.strokeStyle = 'red';
+                    slotCtx.lineWidth = 4;
+                    slotCtx.beginPath();
+                    slotCtx.moveTo(0, slotGame.reelHeight / 2);
+                    slotCtx.lineTo(slotCanvas.width, slotGame.reelHeight / 2);
+                    slotCtx.stroke();
+                    if (slotGame.isSpinning) requestAnimationFrame(drawReels);
+                }
+        
+                function checkResult(resultIndices) {
+                    const spinButton = document.getElementById('spin-button');
+                    spinButton.disabled = false;
+                    spinButton.textContent = 'SPIN';
+        
+                    const symbols = resultIndices.map(i => slotGame.symbols[i]);
+                    const bet = parseFloat(document.getElementById('slot-bet').value);
+                    let message = '';
+                    let winnings = 0;
+        
+                    const s0 = symbols[0];
+                    const s1 = symbols[1];
+                    const s2 = symbols[2];
+        
+                    if (s0 === s1 && s1 === s2) {
+                        // Match 3 - HIGH PAYOUTS
+                        if (s0 === '7️⃣') {
+                            winnings = bet * 100;
+                            message = `🔥🔥🔥 JACKPOT! TRIPLE SEVENS! You won $${winnings.toFixed(2)}! 🔥🔥🔥`;
+                        } else if (s0 === '⭐') {
+                            winnings = bet * 50;
+                            message = `Mega Win! Triple Stars! You won $${winnings.toFixed(2)}!`;
+                        } else {
+                            winnings = bet * 25;
+                            message = `Big Win! Triple ${s0}! You won $${winnings.toFixed(2)}!`;
+                        }
+                    } else if (s0 === s1 || s1 === s2) {
+                        // Match 2
+                        winnings = bet * 5;
+                        message = `Small Win! Double Match! You won $${winnings.toFixed(2)}!`;
+                    } else {
+                        message = 'Try again! Better luck next time.';
+                    }
+        
+                    updateWallet(winnings);
+                    document.getElementById('slot-message').textContent = message;
+                }
+        
+                function spinReels() {
+                    const betInput = document.getElementById('slot-bet');
+                    const bet = parseFloat(betInput.value);
+        
+                    if (isNaN(bet) || bet < 5 || bet > 100 || bet > wallet) {
+                        showMessage("Invalid Bet or Low Balance", `Please enter a bet between $5 and $100. Your current balance is $${wallet.toFixed(2)}.`);
+                        return;
+                    }
+        
+                    updateWallet(-bet);
+                    document.getElementById('slot-message').textContent = 'Spinning...';
+        
+                    const spinButton = document.getElementById('spin-button');
+                    spinButton.disabled = true;
+                    spinButton.textContent = '...';
+        
+                    slotGame.reels = slotGame.reels.map(() => Math.floor(Math.random() * slotGame.symbols.length));
+        
+                    slotGame.isSpinning = true;
+                    slotGame.spinStartTime = performance.now();
+                    requestAnimationFrame(drawReels);
+                }
+                document.getElementById('spin-button').addEventListener('click', spinReels);
+        
+                function initialSlotDraw() {
+                    slotCtx.fillStyle = '#2d3748';
+                    slotCtx.fillRect(0, 0, slotCanvas.width, slotCanvas.height);
+                    for (let i = 0; i < 3; i++) {
+                        const x = 10 + i * (slotGame.reelWidth + 10);
+                        drawSymbol(slotCtx, slotGame.symbols[0], x, slotGame.symbolHeight / 2, slotGame.symbolHeight);
+                    }
+                    slotCtx.strokeStyle = 'red';
+                    slotCtx.lineWidth = 4;
+                    slotCtx.beginPath();
+                    slotCtx.moveTo(0, slotGame.reelHeight / 2);
+                    slotCtx.lineTo(slotCanvas.width, slotCanvas.height / 2);
+                    ctx.stroke();
+                }
+                // --- END SLOT MACHINE LOGIC ---
+        
+        
+                // --- PLINKO LOGIC ---
+                const plinkoGame = {
+                    width: 400, height: 450, pegs: [], bins: [], ball: null, running: false, gravity: 0.2, ballRadius: 6, pegRadius: 3, rows: 9,
+                    binMultipliers: [0.2, 0.5, 1, 3, 10, 100, 10, 3, 1, 0.5, 0.2] // 11 bins
+                };
+        
+                function setupPlinko() {
+                    plinkoGame.pegs = []; plinkoGame.bins = [];
+                    const pX = 20;
+                    const pY = 50;
+                    const spacingX = (plinkoGame.width - 2 * pX) / (plinkoGame.rows + 1);
+                    const spacingY = (plinkoGame.height - 100) / plinkoGame.rows;
+        
+                    for (let i = 0; i < plinkoGame.rows; i++) {
+                        const numPegs = i + 2;
+                        const totalWidth = (numPegs - 1) * spacingX;
+                        const startX = (plinkoGame.width - totalWidth) / 2;
+        
+                        for (let j = 0; j < numPegs; j++) {
+                            const x = startX + j * spacingX;
+                            const y = pY + i * spacingY;
+                            plinkoGame.pegs.push({ x, y, r: plinkoGame.pegRadius });
+                        }
+                    }
+                    const binCount = plinkoGame.binMultipliers.length;
+                    const binWidth = plinkoGame.width / binCount;
+                    for (let i = 0; i < binCount; i++) {
+                        const x1 = i * binWidth;
+                        const x2 = (i + 1) * binWidth;
+                        const y = plinkoGame.height - 25;
+                        plinkoGame.bins.push({ x1, x2, y, multiplier: plinkoGame.binMultipliers[i] });
+                    }
+                }
+        
+                function drawInitialState() {
+                    plinkoCtx.fillStyle = plinkoCanvas.style.backgroundColor;
+                    plinkoCtx.fillRect(0, 0, plinkoGame.width, plinkoGame.height);
+                    plinkoCtx.strokeStyle = '#4a90e2';
+        
+                    plinkoGame.pegs.forEach(p => {
+                        plinkoCtx.beginPath();
+                        plinkoCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        plinkoCtx.fillStyle = '#6366f1';
+                        plinkoCtx.fill();
+                    });
+        
+                    plinkoGame.bins.forEach((bin, i) => {
+                        plinkoCtx.beginPath();
+                        plinkoCtx.moveTo(bin.x1, bin.y);
+                        plinkoCtx.lineTo(bin.x1, plinkoGame.height);
+                        plinkoCtx.lineWidth = 2;
+                        plinkoCtx.strokeStyle = '#22c55e';
+                        plinkoCtx.stroke();
+        
+                        plinkoCtx.font = '12px Inter';
+                        plinkoCtx.fillStyle = bin.multiplier >= 10 ? '#facc15' : '#34d399';
+                        plinkoCtx.textAlign = 'center';
+                        plinkoCtx.textBaseline = 'middle';
+                        plinkoCtx.fillText(`x${bin.multiplier}`, bin.x1 + plinkoGame.width / plinkoGame.binMultipliers.length / 2, plinkoGame.height - 10);
+                    });
+                }
+        
+                function updateBall() {
+                    if (!plinkoGame.ball) return;
+                    const ball = plinkoGame.ball;
+        
+                    ball.vy += plinkoGame.gravity;
+                    ball.x += ball.vx;
+                    ball.y += ball.vy;
+        
+                    if (ball.x < plinkoGame.ballRadius) {
+                        ball.vx *= -0.8;
+                        ball.x = plinkoGame.ballRadius;
+                    } else if (ball.x > plinkoGame.width - plinkoGame.ballRadius) {
+                        ball.vx *= -0.8;
+                        ball.x = plinkoGame.width - plinkoGame.ballRadius;
+                    }
+        
+                    plinkoGame.pegs.forEach(p => {
+                        const dx = ball.x - p.x;
+                        const dy = ball.y - p.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const minDistance = plinkoGame.ballRadius + p.r;
+        
+                        if (distance < minDistance) {
+                            const angle = Math.atan2(dy, dx);
+                            ball.x = p.x + Math.cos(angle) * minDistance;
+                            ball.y = p.y + Math.sin(angle) * minDistance;
+        
+                            const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                            const newAngle = angle + (Math.random() - 0.5) * Math.PI / 4;
+                            ball.vx = Math.cos(newAngle) * speed * 0.9;
+                            ball.vy = Math.sin(newAngle) * speed * 0.9;
+                        }
+                    });
+        
+                    if (ball.y > plinkoGame.height - plinkoGame.ballRadius) {
+                        plinkoGame.running = false;
+                        const finalX = ball.x;
+                        let multiplier = 0;
+                        let winningBin = 0;
+        
+                        plinkoGame.bins.forEach((bin, i) => {
+                            if (finalX >= bin.x1 && finalX < bin.x2) {
+                                multiplier = bin.multiplier;
+                                winningBin = i + 1;
+                            }
+                        });
+        
+                        const winnings = plinkoGame.bet * multiplier;
+                        updateWallet(winnings);
+        
+                        const message = `Landed in Bin ${winningBin} (x${multiplier})! You won $${winnings.toFixed(2)}!`;
+                        document.getElementById('plinko-message').textContent = message;
+        
+                        plinkoGame.ball = null;
+                        drawInitialState();
+                    }
+                }
+        
+                function drawBall() {
+                    if (!plinkoGame.ball) return;
+                    const ball = plinkoGame.ball;
+                    plinkoCtx.beginPath();
+                    plinkoCtx.arc(ball.x, ball.y, plinkoGame.ballRadius, 0, Math.PI * 2);
+                    plinkoCtx.fillStyle = ball.color;
+                    plinkoCtx.shadowColor = 'rgba(255, 255, 0, 0.8)';
+                    plinkoCtx.shadowBlur = 10;
+                    plinkoCtx.fill();
+                    plinkoCtx.shadowBlur = 0;
+                }
+        
+                function plinkoLoop() {
+                    if (!plinkoGame.running) return;
+                    drawInitialState();
+                    updateBall();
+                    drawBall();
+                    requestAnimationFrame(plinkoLoop);
+                }
+        
+                function dropBall() {
+                    const bet = parseFloat(document.getElementById('plinko-bet').value);
+                    if (plinkoGame.running) { showMessage("Wait", "A ball is already in play!"); return; }
+                    if (isNaN(bet) || bet < 1 || bet > 50 || bet > wallet) {
+                        showMessage("Invalid Bet or Low Balance", `Please enter a bet between $1 and $50. Your current balance is $${wallet.toFixed(2)}.`); return;
+                    }
+                    updateWallet(-bet);
+                    plinkoGame.bet = bet;
+                    document.getElementById('plinko-message').textContent = 'Dropping...';
+                    plinkoGame.ball = {
+                        x: plinkoGame.width / 2 + (Math.random() - 0.5) * 50,
+                        y: plinkoGame.ballRadius + 10,
+                        vx: (Math.random() - 0.5) * 1.5,
+                        vy: 0,
+                        color: '#ef4444'
+                    };
+                    plinkoGame.running = true;
+                    plinkoLoop();
+                }
+                document.getElementById('drop-button').addEventListener('click', dropBall);
+                // --- END PLINKO LOGIC ---
+        
+        
+                // --- ROULETTE LOGIC ---
+                const rouletteGame = {
+                    isSpinning: false, currentChipValue: 10, bets: {}, totalBetAmount: 0,
+                    wheelNumbers: [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26],
+                    wheelColors: ['green', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black', 'red', 'black'],
+                    spinSpeed: 0, spinFriction: 0.993, currentAngle: 0, segmentAngle: (2 * Math.PI) / 37,
+                };
+                function getNumberColor(number) {
+                    const index = rouletteGame.wheelNumbers.indexOf(number);
+                    return rouletteGame.wheelColors[index];
+                }
+                function drawRouletteWheel() {
+                    const ctx = rouletteCtx;
+                    const { wheelNumbers, wheelColors, currentAngle, segmentAngle } = rouletteGame;
+                    const centerX = rouletteCanvas.width / 2;
+                    const centerY = rouletteCanvas.height / 2;
+                    const radius = centerX - 20;
+        
+                    ctx.clearRect(0, 0, rouletteCanvas.width, rouletteCanvas.height);
+                    for (let i = 0; i < wheelNumbers.length; i++) {
+                        const startAngle = currentAngle + i * segmentAngle;
+                        const endAngle = currentAngle + (i + 1) * segmentAngle;
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                        ctx.lineTo(centerX, centerY);
+                        ctx.closePath();
+                        ctx.fillStyle = wheelColors[i] === 'red' ? '#dc2626' : wheelColors[i] === 'black' ? '#1f2937' : '#10b981';
+                        ctx.fill();
+                        ctx.strokeStyle = '#fefefe';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+        
+                        const textAngle = startAngle + segmentAngle / 2;
+                        const textRadius = radius * 0.8;
+                        ctx.save();
+                        ctx.translate(centerX + Math.cos(textAngle) * textRadius, centerY + Math.sin(textAngle) * textRadius);
+                        ctx.rotate(textAngle + Math.PI / 2);
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = wheelNumbers[i] === 0 ? '#1f2937' : '#fefefe';
+                        ctx.font = '14px Inter';
+                        ctx.fillText(wheelNumbers[i], 0, 0);
+                        ctx.restore();
+                    }
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#9ca3af';
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                    const pointerLength = 20;
+                    const pointerTipX = centerX + radius + 10;
+                    const pointerTipY = centerY;
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.moveTo(pointerTipX, pointerTipY);
+                    ctx.lineTo(pointerTipX - pointerLength, pointerTipY - 10);
+                    ctx.lineTo(pointerTipX - pointerLength, pointerTipY + 10);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                function updateRoulette() {
+                    if (!rouletteGame.isSpinning) return;
+                    rouletteGame.spinSpeed *= rouletteGame.spinFriction;
+                    rouletteGame.currentAngle += rouletteGame.spinSpeed;
+                    drawRouletteWheel();
+                    if (rouletteGame.spinSpeed < 0.0001) {
+                        rouletteGame.isSpinning = false;
+                        rouletteGame.spinSpeed = 0;
+                        checkRouletteResult();
+                        document.getElementById('roulette-spin-button').disabled = false;
+                        document.getElementById('roulette-spin-button').textContent = 'SPIN';
+                        return;
+                    }
+                    requestAnimationFrame(updateRoulette);
+                }
+                function checkRouletteResult() {
+                    const { currentAngle, wheelNumbers, segmentAngle, bets, totalBetAmount } = rouletteGame;
+                    const PI2 = 2 * Math.PI;
+                    let normalizedAngle = currentAngle % PI2;
+                    if (normalizedAngle < 0) normalizedAngle += PI2;
+                    let winningIndex = Math.floor(normalizedAngle / segmentAngle);
+                    winningIndex = (wheelNumbers.length - winningIndex) % wheelNumbers.length;
+        
+                    const winningNumber = wheelNumbers[winningIndex];
+                    const winningColor = getNumberColor(winningNumber);
+                    let winnings = 0;
+                    let message = `Winning Number: ${winningNumber} (${winningColor.toUpperCase()})`;
+        
+                    if (totalBetAmount > 0) {
+                        if (bets['Red'] && winningColor === 'red') winnings += bets['Red'] * 2;
+                        if (bets['Black'] && winningColor === 'black') winnings += bets['Black'] * 2;
+        
+                        if (winningNumber !== 0) {
+                            if (bets['Even'] && winningNumber % 2 === 0) winnings += bets['Even'] * 2;
+                            if (bets['Odd'] && winningNumber % 2 !== 0) winnings += bets['Odd'] * 2;
+                        }
+        
+                        if (winningNumber >= 1 && winningNumber <= 18 && bets['1-18']) winnings += bets['1-18'] * 2;
+                        if (winningNumber >= 19 && winningNumber <= 36 && bets['19-36']) winnings += bets['19-36'] * 2;
+        
+                        if (winnings > 0) {
+                            message += `. You won $${winnings.toFixed(2)}!`;
+                        } else {
+                            message += `. You lost $${totalBetAmount.toFixed(2)}.`;
+                        }
+                    } else {
+                        message += ". No bets placed. Bet lost: $0.00.";
+                    }
+        
+                    updateWallet(winnings);
+                    rouletteGame.bets = {};
+                    rouletteGame.totalBetAmount = 0;
+                    document.getElementById('roulette-total-bet').textContent = '$0.00';
+                    document.getElementById('roulette-message').textContent = message;
+                    
+                    // Clear bet visuals
+                    document.querySelectorAll('.bet-area').forEach(btn => {
+                        const betKey = btn.dataset.bet;
+                        const baseText = btn.dataset.bet === 'Red' || btn.dataset.bet === 'Black' ? `${betKey} (1:1)` : `${betKey} (1:1)`;
+                        btn.innerHTML = baseText;
+                        btn.classList.remove('border-2', 'border-yellow-400');
+                    });
+                }
+        
+                function placeRouletteBet(betKey, chipValue) {
+                    if (rouletteGame.isSpinning) { showMessage("Wait", "Cannot place bets while the wheel is spinning!"); return; }
+                    if (wallet < chipValue) { showMessage("Low Balance", `You need $${chipValue.toFixed(2)} to place this chip.`); return; }
+                    updateWallet(-chipValue);
+                    
+                    rouletteGame.bets[betKey] = (rouletteGame.bets[betKey] || 0) + chipValue;
+                    rouletteGame.totalBetAmount += chipValue;
+                    document.getElementById('roulette-total-bet').textContent = `$${rouletteGame.totalBetAmount.toFixed(2)}`;
+                    
+                    const btn = document.querySelector(`.bet-area[data-bet='${betKey}']`);
+                    if (btn) {
+                        // Update the visual representation
+                        const currentBet = rouletteGame.bets[betKey];
+                        const baseText = btn.dataset.bet === 'Red' || btn.dataset.bet === 'Black' ? `${betKey} (1:1)` : `${betKey} (1:1)`;
+                        btn.innerHTML = `${baseText}<br><span class="text-yellow-300 font-extrabold">$${currentBet.toFixed(2)}</span>`;
+        
+                        btn.classList.add('border-2', 'border-yellow-400', 'scale-105');
+                        setTimeout(() => btn.classList.remove('scale-105'), 150);
+                    }
+                }
+        
+                function spinRoulette() {
+                    if (rouletteGame.isSpinning) return;
+                    if (rouletteGame.totalBetAmount === 0) { showMessage("No Bet Placed", "Please click a betting area to place a chip first."); return; }
+                    document.getElementById('roulette-message').textContent = 'The wheel is spinning...';
+                    document.getElementById('roulette-spin-button').disabled = true;
+                    document.getElementById('roulette-spin-button').textContent = '...';
+                    document.querySelectorAll('.bet-area').forEach(btn => btn.classList.remove('border-2', 'border-yellow-400'));
+                    rouletteGame.spinSpeed = 0.5 + Math.random() * 0.5;
+                    rouletteGame.isSpinning = true;
+                    updateRoulette();
+                }
+        
+                function clearRouletteBets() {
+                    if (rouletteGame.isSpinning) { showMessage("Wait", "Cannot clear bets while the wheel is spinning!"); return; }
+                    updateWallet(rouletteGame.totalBetAmount);
+                    rouletteGame.bets = {};
+                    rouletteGame.totalBetAmount = 0;
+                    document.getElementById('roulette-total-bet').textContent = '$0.00';
+                    document.getElementById('roulette-message').textContent = 'Bets cleared and funds refunded.';
+                    
+                    // Clear bet visuals
+                    document.querySelectorAll('.bet-area').forEach(btn => {
+                        const betKey = btn.dataset.bet;
+                        const baseText = btn.dataset.bet === 'Red' || btn.dataset.bet === 'Black' ? `${betKey} (1:1)` : `${betKey} (1:1)`;
+                        btn.innerHTML = baseText;
+                        btn.classList.remove('border-2', 'border-yellow-400');
+                    });
+                }
+        
+                document.getElementById('roulette-spin-button').addEventListener('click', spinRoulette);
+                document.getElementById('roulette-clear-button').addEventListener('click', clearRouletteBets);
+                document.querySelectorAll('.chip-button').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const chipValue = parseInt(e.target.dataset.chip);
+                        rouletteGame.currentChipValue = chipValue;
+                        document.getElementById('roulette-chip-value').textContent = `$${chipValue}`;
+                        document.querySelectorAll('.chip-button').forEach(b => b.classList.remove('border-2', 'border-white'));
+                        e.target.classList.add('border-2', 'border-white');
+                    });
+                });
+                document.querySelectorAll('.bet-area').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        placeRouletteBet(e.currentTarget.dataset.bet, rouletteGame.currentChipValue);
+                    });
+                });
+                // --- END ROULETTE LOGIC ---
+        
+        
+                // --- BLACKJACK LOGIC ---
+                const blackjackGame = {
+                    deck: [],
+                    playerHand: [],
+                    dealerHand: [],
+                    playerBet: 0,
+                    gamePhase: 'betting', 
+                    suits: ['♠', '♥', '♦', '♣'],
+                    values: ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'],
+                };
+        
+                const dealButton = document.getElementById('deal-button');
+                const hitButton = document.getElementById('hit-button');
+                const standButton = document.getElementById('stand-button');
+                const actionButtons = document.getElementById('action-buttons');
+                const statusMessage = document.getElementById('blackjack-status');
+                const betInput = document.getElementById('blackjack-bet-input');
+                const playerScoreDisplay = document.getElementById('player-score');
+                const dealerScoreDisplay = document.getElementById('dealer-score');
+        
+                function createDeck() {
+                    const newDeck = [];
+                    for (const suit of blackjackGame.suits) {
+                        for (const value of blackjackGame.values) {
+                            newDeck.push({ suit, value });
+                        }
+                    }
+                    for (let i = newDeck.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+                    }
+                    blackjackGame.deck = newDeck;
+                }
+        
+                function getCardValue(card) {
+                    if (['J', 'Q', 'K'].includes(card.value)) return 10;
+                    if (card.value === 'A') return 11;
+                    return parseInt(card.value);
+                }
+        
+                function getScore(hand, isDealerHidden = false) {
+                    let score = 0;
+                    let aces = 0;
+        
+                    hand.forEach((card, index) => {
+                        if (isDealerHidden && index === 1) return; 
+                        if (card.value === 'A') aces++;
+                        score += getCardValue(card);
+                    });
+        
+                    while (score > 21 && aces > 0) {
+                        score -= 10;
+                        aces--;
+                    }
+                    return score;
+                }
+        
+                function drawHand(hand, elementId, isDealerHidden = false) {
+                    const container = document.getElementById(elementId);
+                    container.innerHTML = '';
+        
+                    hand.forEach((card, index) => {
+                        const cardDiv = document.createElement('div');
+                        cardDiv.classList.add('card');
+                        
+                        if (isDealerHidden && index === 1) {
+                            cardDiv.classList.add('card-back');
+                            cardDiv.textContent = 'GEMINI';
+                        } else {
+                            cardDiv.textContent = card.value;
+                            if (card.suit === '♥' || card.suit === '♦') {
+                                cardDiv.style.color = '#dc2626'; 
+                            }
+                            cardDiv.title = `${card.value} of ${card.suit}`;
+                        }
+                        container.appendChild(cardDiv);
+                    });
+                }
+        
+                function dealCard(hand) {
+                    if (blackjackGame.deck.length === 0) createDeck();
+                    hand.push(blackjackGame.deck.pop());
+                }
+        
+                function startBlackjack() {
+                    const bet = parseFloat(betInput.value);
+                    if (isNaN(bet) || bet < 5 || bet > 100 || bet > wallet) {
+                        showMessage("Invalid Bet or Low Balance", `Please enter a bet between $5 and $100. Your current balance is $${wallet.toFixed(2)}.`);
+                        return;
+                    }
+        
+                    updateWallet(-bet);
+                    blackjackGame.playerBet = bet;
+        
+                    createDeck();
+                    blackjackGame.playerHand = [];
+                    blackjackGame.dealerHand = [];
+        
+                    dealCard(blackjackGame.playerHand);
+                    dealCard(blackjackGame.dealerHand); 
+                    dealCard(blackjackGame.playerHand);
+                    dealCard(blackjackGame.dealerHand); 
+        
+                    drawHand(blackjackGame.playerHand, 'player-hand');
+                    drawHand(blackjackGame.dealerHand, 'dealer-hand', true);
+        
+                    const playerScore = getScore(blackjackGame.playerHand);
+                    const dealerScorePartial = getScore(blackjackGame.dealerHand, true);
+        
+                    playerScoreDisplay.textContent = playerScore;
+                    dealerScoreDisplay.textContent = dealerScorePartial;
+        
+                    if (playerScore === 21) {
+                        blackjackGame.gamePhase = 'finished';
+                        dealerPlay(true);
+                    } else {
+                        blackjackGame.gamePhase = 'playerTurn';
+                        statusMessage.textContent = 'Hit or Stand?';
+                        actionButtons.classList.remove('hidden');
+                        dealButton.classList.add('hidden');
+                        betInput.disabled = true;
+                    }
+                }
+        
+                function playerHit() {
+                    if (blackjackGame.gamePhase !== 'playerTurn') return;
+        
+                    dealCard(blackjackGame.playerHand);
+                    drawHand(blackjackGame.playerHand, 'player-hand');
+        
+                    const playerScore = getScore(blackjackGame.playerHand);
+                    playerScoreDisplay.textContent = playerScore;
+        
+                    if (playerScore > 21) {
+                        statusMessage.textContent = 'BUST! You lost.';
+                        endGame();
+                    } else if (playerScore === 21) {
+                        playerStand();
+                    }
+                }
+        
+                function playerStand() {
+                    if (blackjackGame.gamePhase !== 'playerTurn') return;
+                    blackjackGame.gamePhase = 'dealerTurn';
+                    statusMessage.textContent = 'Dealer reveals card...';
+                    actionButtons.classList.add('hidden');
+                    dealerPlay();
+                }
+        
+                function dealerPlay(playerBlackjack = false) {
+                    drawHand(blackjackGame.dealerHand, 'dealer-hand');
+                    let dealerScore = getScore(blackjackGame.dealerHand);
+                    dealerScoreDisplay.textContent = dealerScore;
+        
+                    if (playerBlackjack) {
+                        if (dealerScore === 21) {
+                            statusMessage.textContent = "Push! Both have Blackjack (1x bet refund).";
+                        } else {
+                            const winnings = blackjackGame.playerBet * 2.5;
+                            updateWallet(winnings);
+                            statusMessage.textContent = `BLACKJACK! You won $${(blackjackGame.playerBet * 1.5).toFixed(2)}!`;
+                        }
+                        return endGame();
+                    }
+        
+                    const playTurn = () => {
+                        if (dealerScore < 17) {
+                            dealCard(blackjackGame.dealerHand);
+                            drawHand(blackjackGame.dealerHand, 'dealer-hand');
+                            dealerScore = getScore(blackjackGame.dealerHand);
+                            dealerScoreDisplay.textContent = dealerScore;
+                            setTimeout(playTurn, 1000); 
+                        } else {
+                            checkWin(dealerScore);
+                        }
+                    };
+                    
+                    setTimeout(playTurn, 1000);
+                }
+        
+                function checkWin(dealerScore) {
+                    const playerScore = getScore(blackjackGame.playerHand);
+                    let message = '';
+                    let winnings = 0;
+        
+                    if (dealerScore > 21) {
+                        winnings = blackjackGame.playerBet * 2;
+                        message = `DEALER BUSTS! You won $${blackjackGame.playerBet.toFixed(2)}!`;
+                    } else if (playerScore > dealerScore) {
+                        winnings = blackjackGame.playerBet * 2;
+                        message = `You win! ${playerScore} beats ${dealerScore}.`;
+                    } else if (playerScore < dealerScore) {
+                        winnings = 0; 
+                        message = `Dealer wins! ${dealerScore} beats ${playerScore}.`;
+                    } else { 
+                        winnings = blackjackGame.playerBet * 1;
+                        message = `PUSH! It's a tie, bet refunded.`;
+                    }
+        
+                    updateWallet(winnings);
+                    statusMessage.textContent = message;
+                    endGame();
+                }
+        
+                function endGame() {
+                    blackjackGame.gamePhase = 'finished';
+                    actionButtons.classList.add('hidden');
+                    dealButton.classList.remove('hidden');
+                    betInput.disabled = false;
+                }
+        
+                function resetBlackjack() {
+                    blackjackGame.gamePhase = 'betting';
+                    blackjackGame.playerHand = [];
+                    blackjackGame.dealerHand = [];
+                    blackjackGame.playerBet = 0;
+                    document.getElementById('player-hand').innerHTML = '';
+                    document.getElementById('dealer-hand').innerHTML = '';
+                    playerScoreDisplay.textContent = '0';
+                    dealerScoreDisplay.textContent = '0';
+                    statusMessage.textContent = 'Place your bet!';
+                    actionButtons.classList.add('hidden');
+                    dealButton.classList.remove('hidden');
+                    betInput.disabled = false;
+                }
+                blackjackGame.reset = resetBlackjack;
+        
+        
+                dealButton.addEventListener('click', startBlackjack);
+                hitButton.addEventListener('click', playerHit);
+                standButton.addEventListener('click', playerStand);
+                // --- END BLACKJACK LOGIC ---
+        
+        
+                // Initialize Firebase and start the app
+                setupFirebase();
+        
+            </script>
+        </body>
+        </html>
